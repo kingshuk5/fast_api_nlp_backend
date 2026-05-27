@@ -12,13 +12,20 @@ ml_models = {}
 # ---------------------------------------------------------
 # BERT models often default to LABEL_0 and LABEL_1. 
 # Usually, 0 = Negative/Normal, and 1 = Positive/Depression.
+# LABEL_MAP = {
+#     "LABEL_0": "No Depression Detected",
+#     "LABEL_1": "Depression Detected",
+#     # Including lowercase fallbacks just in case the model is updated
+#     "depression": "Depression Detected",
+#     "non-depression": "No Depression Detected"
+# }
+
 LABEL_MAP = {
     "LABEL_0": "No Depression Detected",
-    "LABEL_1": "Depression Detected",
-    # Including lowercase fallbacks just in case the model is updated
-    "depression": "Depression Detected",
-    "non-depression": "No Depression Detected"
+    "LABEL_1": "Depressive Content Detected"
 }
+
+
 
 # ---------------------------------------------------------
 # Step 2: Define Data Models
@@ -34,19 +41,40 @@ class PredictionResponse(BaseModel):
 # ---------------------------------------------------------
 # Step 3: Server Startup & Shutdown
 # ---------------------------------------------------------
+
+# Update the label map to match the new model's output
+
+
+# 1. Update the label map to match this specific model's output
+# 1. Update the label map for this model's outputs
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    print("Loading BitanBiswas/depression-detection-bert...")
+    print("Loading public DistilBERT depression model...")
     
-    # Load your requested model here
+    # 2. Swap to the fully public, lightweight model
     ml_models["depression_classifier"] = pipeline(
         "text-classification", 
-        model="BitanBiswas/depression-detection-bert"
+        model="TRT1000/depression-detection-model"
     )
     
     print("Model loaded successfully!")
     yield
     ml_models.clear()
+# @asynccontextmanager
+# async def lifespan(app: FastAPI):
+#     print("Loading BitanBiswas/depression-detection-bert...")
+    
+#     # Load your requested model here
+#     ml_models["depression_classifier"] = pipeline(
+#         "text-classification", 
+#         model="BitanBiswas/depression-detection-bert"
+#     )
+    
+#     print("Model loaded successfully!")
+#     yield
+#     ml_models.clear()
 
 # ---------------------------------------------------------
 # Step 4: Initialize FastAPI
