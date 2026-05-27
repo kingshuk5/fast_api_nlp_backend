@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from transformers import pipeline
+from fastapi.middleware.cors import CORSMiddleware
 
 # Dictionary to store the loaded model
 ml_models = {}
@@ -54,6 +55,15 @@ app = FastAPI(
     title="BERT Depression Detection API",
     version="1.0.0",
     lifespan=lifespan
+)
+
+#  Add the CORS Middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"], 
+    allow_credentials=True,
+    allow_methods=["*"], # Allows all methods (POST, GET, OPTIONS, etc.)
+    allow_headers=["*"], # Allows all headers
 )
 
 # ---------------------------------------------------------
